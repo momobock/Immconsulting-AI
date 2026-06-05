@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImmoConsulting — Präsentation erstellen</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #C3322D;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    header span {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px 80px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #C3322D;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 7px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: border-color 0.15s;
+      margin-bottom: 18px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #C3322D;
+      background: white;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 20px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .mode-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      background: white;
+      color: #666;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .mode-tab.active {
+      background: #C3322D;
+      color: white;
+    }
+
+    .chapter-entry {
+      border: 1.5px solid #eee;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fafafa;
+    }
+
+    .chapter-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chapter-number {
+      width: 32px;
+      height: 32px;
+      background: #C3322D;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chapter-title-input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: #bbb;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-remove:hover { color: #C3322D; }
+
+    .btn-add-chapter {
+      width: 100%;
+      padding: 12px;
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      background: none;
+      color: #888;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-add-chapter:hover {
+      border-color: #C3322D;
+      color: #C3322D;
+    }
+
+    .bullets-field { display: none; }
+    .bullets-field.visible { display: block; }
+
+    .upload-area {
+      border: 2px dashed #ddd;
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .upload-area:hover, .upload-area.has-file {
+      border-color: #C3322D;
+      color: #C3322D;
+    }
+
+    .upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      border: none;
+      background: none;
+    }
+
+    .btn-generate {
+      width: 100%;
+      padding: 16px;
+      background: #C3322D;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-generate:hover { background: #a82825; }
+    .btn-generate:disabled { background: #ccc; cursor: not-allowed; }
+
+    .status {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.loading {
+      display: block;
+      background: #fff8e1;
+      color: #b45309;
+    }
+
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .status.success {
+      display: block;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: -12px;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>ImmoConsulting</h1>
+    <span>Präsentation erstellen</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <form id="pptxForm" enctype="multipart/form-data">
+
+    <!-- Meta -->
+    <div class="card">
+      <h2>Präsentation</h2>
+      <label>Titel</label>
+      <input type="text" name="title" id="title" placeholder="z.B. Nachträgliche Übertragung ins Eigentum – WGG" required />
+
+      <div class="row">
+        <div>
+          <label>Vortragende</label>
+          <input type="text" name="author" id="author" value="Susanne Bock" />
+        </div>
+        <div>
+          <label>Datum</label>
+          <input type="text" name="date" id="date" placeholder="TT/MM/JJJJ" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode -->
+    <div class="card">
+      <h2>Inhaltsmodus</h2>
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="ai" onclick="setMode('ai')">KI generiert Inhalt</button>
+        <button type="button" class="mode-tab" data-mode="manual" onclick="setMode('manual')">Inhalt manuell eingeben</button>
+      </div>
+      <input type="hidden" name="mode" id="modeInput" value="ai" />
+
+      <div id="aiOptions">
+        <label>Zusätzliche Hinweise <span style="font-weight:400;color:#aaa">(optional)</span></label>
+        <textarea name="content" placeholder="z.B. Schwerpunkt auf § 15b WGG, Zielgruppe sind Hausverwaltungen..."></textarea>
+        <p class="hint">Die KI erstellt Stichpunkte basierend auf den Kapitelüberschriften und deinen Hinweisen.</p>
+
+        <label>Quell-Präsentation hochladen <span style="font-weight:400;color:#aaa">(optional)</span></label>
+        <div class="upload-area" id="uploadArea">
+          <input type="file" name="source_pptx" id="sourceFile" accept=".pptx" onchange="handleFileChange(this)" />
+          <span id="uploadLabel">PPTX-Datei hier ablegen oder klicken</span>
+        </div>
+      </div>
+
+      <div id="manualOptions" style="display:none">
+        <p class="hint" style="display:block;margin-bottom:18px">Gib für jedes Kapitel die Stichpunkte ein (ein Punkt pro Zeile).</p>
+      </div>
+    </div>
+
+    <!-- Chapters -->
+    <div class="card">
+      <h2>Kapitel</h2>
+      <div id="chapterList"></div>
+      <button type="button" class="btn-add-chapter" onclick="addChapter()">+ Kapitel hinzufügen</button>
+    </div>
+
+    <!-- Generate -->
+    <button type="submit" class="btn-generate" id="generateBtn">Präsentation erstellen</button>
+    <div class="status" id="status"></div>
+
+  </form>
+</div>
+
+<script>
+  let chapterCount = 0;
+  let currentMode = 'ai';
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('modeInput').value = mode;
+    document.querySelectorAll('.mode-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.mode === mode);
+    });
+    document.getElementById('aiOptions').style.display = mode === 'ai' ? 'block' : 'none';
+    document.getElementById('manualOptions').style.display = mode === 'manual' ? 'block' : 'none';
+    document.querySelectorAll('.bullets-field').forEach(f => {
+      f.classList.toggle('visible', mode === 'manual');
+    });
+  }
+
+  function addChapter(title = '') {
+    const idx = chapterCount++;
+    const list = document.getElementById('chapterList');
+    const div = document.createElement('div');
+    div.className = 'chapter-entry';
+    div.id = `chapter_${idx}`;
+    div.innerHTML = `
+      <div class="chapter-header">
+        <div class="chapter-number">${String(idx + 1).padStart(2, '0')}</div>
+        <input type="text" class="chapter-title-input" name="chapter_title_${idx}"
+               placeholder="Kapitelüberschrift" value="${title}" required />
+        <button type="button" class="btn-remove" onclick="removeChapter('chapter_${idx}')">×</button>
+      </div>
+      <div class="bullets-field ${currentMode === 'manual' ? 'visible' : ''}">
+        <label>Stichpunkte (ein Punkt pro Zeile)</label>
+        <textarea name="bullets_${idx}" rows="4" placeholder="Erster Stichpunkt&#10;Zweiter Stichpunkt&#10;..."></textarea>
+      </div>`;
+    list.appendChild(div);
+    updateChapterNumbers();
+  }
+
+  function removeChapter(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+    updateChapterNumbers();
+  }
+
+  function updateChapterNumbers() {
+    document.querySelectorAll('.chapter-entry').forEach((entry, i) => {
+      const numEl = entry.querySelector('.chapter-number');
+      if (numEl) numEl.textContent = String(i + 1).padStart(2, '0');
+    });
+  }
+
+  function handleFileChange(input) {
+    const label = document.getElementById('uploadLabel');
+    const area = document.getElementById('uploadArea');
+    if (input.files && input.files[0]) {
+      label.textContent = input.files[0].name;
+      area.classList.add('has-file');
+    } else {
+      label.textContent = 'PPTX-Datei hier ablegen oder klicken';
+      area.classList.remove('has-file');
+    }
+  }
+
+  // Build chapters textarea for backend
+  function buildChaptersField() {
+    const entries = document.querySelectorAll('.chapter-entry');
+    const titles = [];
+    entries.forEach((entry, i) => {
+      const titleInput = entry.querySelector('[name^="chapter_title_"]');
+      if (titleInput && titleInput.value.trim()) {
+        titles.push(titleInput.value.trim());
+      }
+    });
+    return titles.join('\n');
+  }
+
+  document.getElementById('pptxForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const status = document.getElementById('status');
+    const btn = document.getElementById('generateBtn');
+
+    const chaptersValue = buildChaptersField();
+    if (!chaptersValue.trim()) {
+      status.className = 'status error';
+      status.textContent = 'Bitte mindestens ein Kapitel hinzufügen.';
+      return;
+    }
+
+    // Build FormData manually
+    const formData = new FormData(this);
+    formData.set('chapters', chaptersValue);
+
+    // Add bullets per chapter index (for manual mode)
+    const entries = document.querySelectorAll('.chapter-entry');
+    entries.forEach((entry, i) => {
+      const bulletsArea = entry.querySelector('textarea');
+      if (bulletsArea) {
+        formData.set(`bullets_${i}`, bulletsArea.value);
+      }
+    });
+
+    btn.disabled = true;
+    status.className = 'status loading';
+    status.textContent = currentMode === 'ai'
+      ? 'KI erstellt Inhalte und generiert Präsentation...'
+      : 'Präsentation wird erstellt...';
+
+    try {
+      const response = await fetch('/generate', { method: 'POST', body: formData });
+
+      if (!response.ok) {
+        const err = await response.json();
+        status.className = 'status error';
+        status.textContent = 'Fehler: ' + (err.error || 'Unbekannter Fehler');
+        return;
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const title = document.getElementById('title').value || 'Praesentation';
+      a.href = url;
+      a.download = title + '.pptx';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      status.className = 'status success';
+      status.textContent = 'Präsentation erstellt und heruntergeladen!';
+    } catch (err) {
+      status.className = 'status error';
+      status.textContent = 'Netzwerkfehler: ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Start with 3 default chapters
+  addChapter('Rechtliche Grundlagen');
+  addChapter('Abwicklung in der Praxis');
+  addChapter('Verwaltung');
+</script>
+
+</body>
+</html>
